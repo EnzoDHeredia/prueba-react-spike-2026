@@ -14,7 +14,7 @@ function App() {
         <span className="badge">S3 Versionado + CloudFront</span>
       </div>
 
-      <h1>¡Desplegado automáticamente desde GitHub!</h1>
+      <h1>¡Desplegado automáticamente desde GitHub con nueva actualizacion!</h1>
 
       <p>
         AWS CodePipeline detectó el <code>git push</code>, compiló el proyecto

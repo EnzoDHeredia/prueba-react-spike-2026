@@ -5,12 +5,39 @@ phases:
     runtime-versions:
       nodejs: 22
     commands:
+      - node --version
+      - npm --version
+      - aws --version
       - npm ci
   build:
+    on-failure: ABORT
     commands:
+      - echo "Ejecutando chequeo de linter..."
+      - npm run lint
+      - echo "Compilando proyecto React..."
       - npm run build
+  post_build:
+    commands:
+      - |
+        if [ -n "$BUCKET_APP" ]; then
+          echo "Sincronizando dist/ con s3://$BUCKET_APP..."
+          aws s3 sync dist/ "s3://$BUCKET_APP" --delete --exclude "prueba-react-pipelin/*"
+        else
+          echo "Variable BUCKET_APP no configurada aun en CodeBuild; omitiendo sync directo."
+        fi
+      - |
+        if [ -n "$DISTRIBUTION" ]; then
+          echo "Invalidando cache en CloudFront ($DISTRIBUTION)..."
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*"
+        else
+          echo "Variable DISTRIBUTION no configurada aun en CodeBuild; omitiendo invalidacion."
+        fi
 
 artifacts:
   base-directory: dist
   files:
     - '**/*'
+
+cache:
+  paths:
+    - 'node_modules/**/*'
